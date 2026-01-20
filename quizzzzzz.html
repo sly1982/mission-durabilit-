@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIMAF – Mission Durabilité</title>
+
+<style>
+/* RESET */
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+
+/* BODY */
+body {
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+}
+
+/* MATRIX CANVAS */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+}
+
+/* CONTAINER */
+#app {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+/* HEADER */
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+header h1 {
+  font-size: 32px;
+  font-weight: bold;
+}
+header h2 {
+  font-size: 18px;
+  color: orange;
+}
+
+/* QUIZ BOX */
+#quiz {
+  background: rgba(0,0,0,0.75);
+  border: 1px solid orange;
+  border-radius: 10px;
+  padding: 25px;
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+}
+
+/* QUESTION */
+#question {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+/* ANSWERS */
+.answer {
+  display: block;
+  margin: 10px 0;
+  padding: 12px;
+  background: #111;
+  border: 1px solid orange;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.answer:hover {
+  background: orange;
+  color: #000;
+}
+
+/* FEEDBACK */
+#feedback {
+  margin-top: 20px;
+  font-size: 20px;
+  font-weight: bold;
+}
+.correct { color: #00ff66; }
+.wrong { color: red; }
+
+/* FINAL */
+#final {
+  display: none;
+  font-size: 28px;
+  font-weight: bold;
+  color: #00ff66;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  header h1 { font-size: 26px; }
+  #question { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="app">
+  <header>
+    <h1>CIMAF</h1>
+    <h2>Mission Durabilité</h2>
+  </header>
+
+  <div id="quiz">
+    <div id="question"></div>
+    <div id="answers"></div>
+    <div id="feedback"></div>
+    <div id="final">MISSION DURABILITÉ ACCOMPLIE</div>
+  </div>
+</div>
+
+<script>
+/* MATRIX EFFECT */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letters = "01#▲■";
+const fontSize = 16;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0,0,0,0.05)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "orange";
+  ctx.font = fontSize + "px monospace";
+
+  drops.forEach((y, i) => {
+    const text = letters.charAt(Math.floor(Math.random() * letters.length));
+    ctx.fillText(text, i * fontSize, y * fontSize);
+    if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  });
+}
+setInterval(drawMatrix, 50);
+
+/* QUIZ DATA */
+const quizData = [
+  {
+    q: "Consommation et gestion de l’eau",
+    a: ["Maintenir la production", "Recycler l’eau même si la production ralentit", "Réduire fortement la production"],
+    c: 1
+  },
+  {
+    q: "Pollution de l’air et des sols",
+    a: ["Se limiter aux normes", "Réduire au-delà des normes", "Communiquer sans agir"],
+    c: 1
+  },
+  {
+    q: "Déchets industriels",
+    a: ["Enfouissement", "Valorisation avec risque maîtrisé", "Externalisation sans contrôle"],
+    c: 1
+  },
+  {
+    q: "Exploitation des sols et biodiversité",
+    a: ["Exploiter sans modification", "Compenser après", "Intégrer la biodiversité dès la conception"],
+    c: 2
+  },
+  {
+    q: "Raréfaction des ressources naturelles",
+    a: ["Sécuriser à court terme", "Repenser la formulation", "Attendre"],
+    c: 1
+  },
+  {
+    q: "Santé et sécurité au travail",
+    a: ["Continuer normalement", "Arrêter et analyser collectivement", "Gérer sans communication"],
+    c: 1
+  },
+  {
+    q: "Qualité et sécurité du produit",
+    a: ["Mettre sur le marché", "Bloquer et analyser", "Déclasser sans informer"],
+    c: 1
+  },
+  {
+    q: "Développement des compétences",
+    a: ["Former uniquement les experts", "Former toutes les équipes", "Apprendre sur le tas"],
+    c: 1
+  },
+  {
+    q: "Dialogue social",
+    a: ["Décision descendante", "Concertation sans engagement", "Dialogue structuré"],
+    c: 2
+  },
+  {
+    q: "Inclusion et attractivité",
+    a: ["Augmenter les salaires", "Repenser l’environnement de travail", "Ignorer"],
+    c: 1
+  },
+  {
+    q: "Droits humains et communautés locales",
+    a: ["Cadre légal strict", "Dialogue et co-construction", "Déléguer"],
+    c: 1
+  }
+];
+
+let current = 0;
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const feedbackEl = document.getElementById("feedback");
+const finalEl = document.getElementById("final");
+
+function loadQuestion() {
+  feedbackEl.textContent = "";
+  answersEl.innerHTML = "";
+  if (current >= quizData.length) {
+    finalEl.style.display = "block";
+    questionEl.style.display = "none";
+    return;
+  }
+  questionEl.textContent = quizData[current].q;
+  quizData[current].a.forEach((txt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "answer";
+    btn.textContent = txt;
+    btn.onclick = () => checkAnswer(i);
+    answersEl.appendChild(btn);
+  });
+}
+
+function checkAnswer(i) {
+  if (i === quizData[current].c) {
+    feedbackEl.textContent = "CORRECT";
+    feedbackEl.className = "correct";
+    setTimeout(() => {
+      current++;
+      loadQuestion();
+    }, 800);
+  } else {
+    feedbackEl.textContent = "RÉESSAYER";
+    feedbackEl.className = "wrong";
+  }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
